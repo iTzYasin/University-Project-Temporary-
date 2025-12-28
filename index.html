@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍏 برنامه غذایی هوشمند | NutriAI</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#10b981',
+                        'primary-dark': '#0d9469',
+                        secondary: '#3b82f6',
+                        'secondary-dark': '#2563eb',
+                        accent: '#8b5cf6',
+                        'accent-dark': '#7c3aed',
+                        dark: '#0f172a',
+                        'dark-bg': '#1e293b',
+                        light: '#f8fafc',
+                        surface: '#ffffff',
+                        'surface-dark': '#1e293b',
+                        'glass-light': 'rgba(255, 255, 255, 0.95)',
+                        'glass-dark': 'rgba(15, 23, 42, 0.95)'
+                    },
+                    fontFamily: {
+                        vazir: ['Vazirmatn', 'sans-serif']
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'slide-down': 'slideDown 0.5s ease-out',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'bounce-in': 'bounceIn 0.6s ease-out',
+                        'float': 'float 3s ease-in-out infinite',
+                        'shake': 'shake 0.5s ease-in-out',
+                        'progress': 'progress 2s ease-out forwards',
+                        'typewriter': 'typewriter 3s steps(40, end) forwards',
+                        'blink': 'blink 1s infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        slideDown: {
+                            '0%': { transform: 'translateY(-20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { 
+                                'box-shadow': '0 0 20px rgba(16, 185, 129, 0.5)',
+                                'transform': 'scale(1)'
+                            },
+                            '50%': { 
+                                'box-shadow': '0 0 30px rgba(16, 185, 129, 0.8)',
+                                'transform': 'scale(1.02)'
+                            }
+                        },
+                        bounceIn: {
+                            '0%': { transform: 'scale(0.3)', opacity: '0' },
+                            '50%': { transform: 'scale(1.05)', opacity: '0.8' },
+                            '70%': { transform: 'scale(0.9)', opacity: '0.9' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        },
+                        shake: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '25%': { transform: 'translateX(-5px)' },
+                            '75%': { transform: 'translateX(5px)' }
+                        },
+                        progress: {
+                            '0%': { width: '0%' },
+                            '100%': { width: 'var(--progress)' }
+                        },
+                        typewriter: {
+                            'from': { width: '0' },
+                            'to': { width: '100%' }
+                        },
+                        blink: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0' }
+                        }
+                    },
+                    backdropBlur: {
+                        'glass': '20px',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --dark-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --glass-light: rgba(255, 255, 255, 0.95);
+            --glass-dark: rgba(15, 23, 42, 0.95);
+            --text-light: #1e293b;
+            --text-dark: #f1f5f9;
+            --border-light: rgba(255, 255, 255, 0.2);
+            --border-dark: rgba(255, 255, 255, 0.1);
+        }
+        
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            margin: 0;
+        }
+        
+        body.dark-mode {
+            background: var(--dark-gradient) !important;
+            color: var(--text-dark);
+        }
+        
+        .glass-card {
+            background: var(--glass-light);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+        }
+        
+        body.dark-mode .glass-card {
+            background: var(--glass-dark);
+            border: 1px solid var(--border-dark);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .text-primary-light { color: var(--text-light) !important; }
+        .text-primary-dark { color: var(--text-dark) !important; }
+        
+        input, select, textarea {
+            background: rgba(255, 255, 255, 0.9) !important;
+            border-color: #e2e8f0 !important;
+            color: var(--text-light) !important;
+        }
+        
+        body.dark-mode input,
+        body.dark-mode select,
+        body.dark-mode textarea {
+            background: rgba(30, 41, 59, 0.9) !important;
+            border-color: #475569 !important;
+            color: var(--text-dark) !important;
+        }
+        
+        input::placeholder, select::placeholder, textarea::placeholder {
+            color: #94a3b8 !important;
+        }
+        
+        /* Meal Cards */
+        .meal-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .meal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .breakfast {
+            border-left-color: #f59e0b;
+            background: linear-gradient(135deg, rgba(254, 243, 199, 0.8), rgba(253, 230, 138, 0.8));
+        }
+        
+        .lunch {
+            border-left-color: #10b981;
+            background: linear-gradient(135deg, rgba(209, 250, 229, 0.8), rgba(167, 243, 208, 0.8));
+        }
+        
+        .dinner {
+            border-left-color: #8b5cf6;
+            background: linear-gradient(135deg, rgba(224, 231, 255, 0.8), rgba(199, 210, 254, 0.8));
+        }
+        
+        .snack {
+            border-left-color: #f97316;
+            background: linear-gradient(135deg, rgba(255, 237, 213, 0.8), rgba(254, 215, 170, 0.8));
+        }
+        
+        body.dark-mode .breakfast {
+            background: linear-gradient(135deg, rgba(124, 45, 18, 0.8), rgba(154, 52, 18, 0.8));
+        }
+        
+        body.dark-mode .lunch {
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.8), rgba(4, 120, 87, 0.8));
+        }
+        
+        body.dark-mode .dinner {
+            background: linear-gradient(135deg, rgba(55, 48, 163, 0.8), rgba(79, 70, 229, 0.8));
+        }
+        
+        body.dark-mode .snack {
+            background: linear-gradient(135deg, rgba(124, 45, 18, 0.8), rgba(154, 52, 18, 0.8));
+        }
+        
+        /* Progress Bar */
+        .progress-bar {
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            background-color: #e5e7eb;
+        }
+        
+        body.dark-mode .progress-bar {
+            background-color: #334155;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #10b981, #3b82f6);
+            width: 0%;
+            animation: progress 2s ease-out forwards;
+        }
+        
+        /* Step Indicator */
+        .step-indicator {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+        
+        .step-active {
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.5);
+        }
+        
+        .step-completed {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .step-inactive {
+            background-color: #e5e7eb;
+            color: #6b7280;
+        }
+        
+        body.dark-mode .step-inactive {
+            background-color: #334155;
+            color: #94a3b8;
+        }
+        
+        /* Nutrition Badge */
+        .nutrition-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* Allergy Tags */
+        .allergy-tag {
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .allergy-tag:hover {
+            background-color: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        
+        .allergy-tag.active {
+            background-color: #fee2e2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+        
+        body.dark-mode .allergy-tag {
+            background-color: #334155;
+            color: #cbd5e1;
+            border-color: #475569;
+        }
+        
+        body.dark-mode .allergy-tag:hover {
+            background-color: #475569;
+        }
+        
+        body.dark-mode .allergy-tag.active {
+            background-color: #7f1d1d;
+            color: #fecaca;
+            border-color: #991b1b;
+        }
+        
+        /* Dashboard Specific Styles */
+        .dashboard-glass {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+        }
+        
+        body.dark-mode .dashboard-glass {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .dashboard-stat {
+            padding: 20px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        /* Navigation Tabs */
+        .nav-tab {
+            padding: 12px 24px;
+            border-radius: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .nav-tab:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+            color: inherit;
+        }
+        
+        .nav-tab:not(.active):hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        /* Recipe Cards */
+        .recipe-card {
+            transition: all 0.3s ease;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .recipe-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(80% 80% at 80% 20%, rgba(158, 242, 201, 0.1), transparent 60%);
+            pointer-events: none;
+        }
+        
+        .recipe-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Tag Chip */
+        .tag-chip {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Grocery List */
+        .grocery-item {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .grocery-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-5px);
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #0d9469, #2563eb);
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            color: white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        /* Loading Spinner */
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #10b981;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Print Styles */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+            }
+            
+            .glass-card {
+                background: white !important;
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+            }
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .glass-card {
+                padding: 16px !important;
+            }
+            
+            h1 {
+                font-size: 26px !important;
+            }
+            
+            h2 {
+                font-size: 20px !important;
+            }
+            
+            .step-indicator {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+            }
+            
+            .nav-tab {
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+        }
+        
+        /* Typewriter Effect */
+        .typewriter-text {
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 2px solid #10b981;
+            display: inline-block;
+            animation: typewriter 3s steps(40, end), blink 1s step-end infinite;
+        }
+    </style>
+</head>
+<body class="font-vazir transition-all duration-300">
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+    
+    <!-- Main Container -->
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8 animate-fade-in no-print">
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-16 h-16 bg-gradient-to-r from-primary to-secondary rounded-2xl flex items-center justify-center shadow-xl animate-float">
+                        <i class="fas fa-apple-alt text-white text-2xl"></i>
+                    </div>
+                    <div class="text-right">
+                        <h1 class="text-3xl font-bold text-white mb-1">FOODAI</h1>
+                        <p class="text-white/80 text-sm">برنامه غذایی هوشمند</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleDarkMode()" id="darkModeToggle"
+                            class="p-3 bg-white/20 backdrop-blur-sm rounded-full hover:bg-white/30 transition-all duration-300">
+                        <i class="fas fa-moon text-white"></i>
+                    </button>
+                    <button onclick="showSettings()" id="settingsBtn"
+                            class="p-3 bg-white/20 backdrop-blur-sm rounded-full hover:bg-white/30 transition-all duration-300">
+                        <i class="fas fa-cog text-white"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <div class="flex flex-wrap justify-center gap-3 mb-8 no-print">
+                <div class="nav-tab active" data-tab="planner" onclick="showTab('planner')">
+                    <i class="fas fa-utensils ml-2"></i>
+                    برنامه‌ریز غذایی
+                </div>
+                <div class="nav-tab" data-tab="dashboard" onclick="showTab('dashboard')">
+                    <i class="fas fa-chart-line ml-2"></i>
+                    داشبورد
+                </div>
+                <div class="nav-tab" data-tab="recipes" onclick="showTab('recipes')">
+                    <i class="fas fa-book-open ml-2"></i>
+                    دستور پخت
+                </div>
+                <div class="nav-tab" data-tab="grocery" onclick="showTab('grocery')">
+                    <i class="fas fa-shopping-cart ml-2"></i>
+                    لیست خرید
+                </div>
+                <div class="nav-tab" data-tab="progress" onclick="showTab('progress')">
+                    <i class="fas fa-chart-bar ml-2"></i>
+                    پیشرفت
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Contents -->
+        <div id="tab-content">
+            <!-- Tab 1: Nutrition Planner -->
+            <div id="planner-tab" class="tab-content">
+                <!-- Progress Steps -->
+                <div class="flex justify-center mb-8 animate-fade-in">
+                    <div class="flex items-center gap-4">
+                        <div class="flex flex-col items-center">
+                            <div id="step1Indicator" class="step-indicator step-active">1</div>
+                            <span class="text-sm mt-2 text-white">اطلاعات</span>
+                        </div>
+                        <div class="w-16 h-1 bg-white/30 rounded-full"></div>
+                        <div class="flex flex-col items-center">
+                            <div id="step2Indicator" class="step-indicator step-inactive">2</div>
+                            <span class="text-sm mt-2 text-white">بررسی</span>
+                        </div>
+                        <div class="w-16 h-1 bg-white/30 rounded-full"></div>
+                        <div class="flex flex-col items-center">
+                            <div id="step3Indicator" class="step-indicator step-inactive">3</div>
+                            <span class="text-sm mt-2 text-white">برنامه</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Steps Container -->
+                <div class="space-y-8">
+                    <!-- Step 1: Form -->
+                    <div id="step1" class="step animate-fade-in">
+                        <div class="glass-card rounded-3xl p-6 md:p-8">
+                            <div class="mb-8">
+                                <h2 class="text-2xl font-bold text-primary-light dark:text-primary-dark mb-2">
+                                    <i class="fas fa-user-edit ml-2"></i>
+                                    اطلاعات شخصی
+                                </h2>
+                                <p class="text-gray-600 dark:text-gray-300">
+                                    لطفا اطلاعات خود را برای برنامه‌ریزی دقیق وارد کنید
+                                </p>
+                            </div>
+                            
+                            <form id="nutritionForm" class="space-y-6">
+                                <!-- وزن -->
+                                <div>
+                                    <label class="block text-sm font-medium text-primary-light dark:text-primary-dark mb-2">
+                                        <i class="fas fa-weight ml-2"></i>
+                                        وزن (کیلوگرم)
+                                    </label>
+                                    <input type="number" id="weight" min="30" max="200" step="0.1" 
+                                           class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                                           placeholder="مثال: 70" required>
+                                    <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                        وزن باید بین ۳۰ تا ۲۰۰ کیلوگرم باشد
+                                    </div>
+                                </div>
+
+                                <!-- سن و قد -->
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-primary-light dark:text-primary-dark mb-2">
+                                            <i class="fas fa-birthday-cake ml-2"></i>
+                                            سن
+                                        </label>
+                                        <input type="number" required id="age" min="12" max="100" step="1" 
+                                               class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                                               placeholder="مثال: ۳۰">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-primary-light dark:text-primary-dark mb-2">
+                                            <i class="fas fa-ruler-vertical ml-2"></i>
+                                            قد (سانتیمتر)
+                                        </label>
+                                        <input type="number" id="height" min="140" max="220" step="1" 
+                                               class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                                               placeholder="مثال: ۱۷۵">
+                                    </div>
+                                </div>
+
+                                <!-- جنسیت -->
+                                <div>
+                                    <label class="block text-sm font-medium text-primary-light dark:text-primary-dark mb-2">
+                                        <i class="fas fa-venus-mars ml-2"></i>
+                                        جنسیت
+                                    </label>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <label class="flex items-center gap-3 p-3 border border-gray-300 dark:border-gray-600 rounded-xl cursor-pointer hover:border-primary transition-all duration-200">
+                                            <input type="radio" name="gender" value="male" checked 
+                                                   class="w-5 h-5 text-primary">
+                                            <div class="flex items-center gap-2">
+                                                <i class="fas fa-male text-blue-500"></i>
+                                                <span>مرد</span>
+                                            </div>
+                                        </label>
+                                        <label class="flex items-center gap-3 p-3 border border-gray-300 dark:border-gray-600 rounded-xl cursor-pointer hover:border-primary transition-all duration-200">
+                                            <input type="radio" name="gender" value="female" 
+                                                   class="w-5 h-5 text-primary">
+                                            <div class="flex items-center gap-2">
+                                                <i class="fas fa-female text-pink-500"></i>
+                                                <span>زن</span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- تعداد روز -->
+                                <div>
+                                    <label class="block text-sm font-medium text-primary-light dark:text-primary-dark mb-2">
+                                        <i class="fas fa-calendar-alt ml-2"></i>
+                                        مدت برنامه
+                                    </label>
+                                    <select id="days" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200" required>
+                                        <option value="1">یک روز</option>
+                                        <option value="3">۳ روز</option>
+                                        <option value="7" selected>یک هفته کامل</option>
+                                    </select>
+                                </div>
+
+                                <!-- هدف -->
+                                <div>
+                                    <label class="block text-sm font-medium text-primary-light dark:text-primary-dark mb-2">
+                                        <i class="fas fa-bullseye ml-2"></i>
+                                        هدف شما
+                                    </label>
+                                    <select id="goal" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200" required>
+                                        <option value="">انتخاب کنید...</option>
+                                        <option value="lose">کاهش وزن</option>
+                                        <option value="maintain" selected>حفظ وزن</option>
+                                        <option value="gain">افزایش وزن</option>
+                                    </select>
+                                </div>
+
+                                <!-- رژیم غذایی -->
+                                <div>
+                                    <label class="block text-sm font-medium text-primary-light dark:text-primary-dark mb-2">
+                                        <i class="fas fa-utensils ml-2"></i>
+                                        نوع رژیم غذایی
+                                    </label>
+                                    <select id="diet" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200" required>
+                                        <option value="">انتخاب کنید...</option>
+                                        <option value="normal" selected>معمولی</option>
+                                        <option value="vegetarian">گیاهخواری</option>
+                                        <option value="vegan">وگانی</option>
+                                    </select>
+                                </div>
+
+                                <!-- سطح فعالیت -->
+                                <div>
+                                    <label class="block text-sm font-medium text-primary-light dark:text-primary-dark mb-2">
+                                        <i class="fas fa-running ml-2"></i>
+                                        سطح فعالیت
+                                    </label>
+                                    <select id="activity" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200" required>
+                                        <option value="">انتخاب کنید...</option>
+                                        <option value="low">کم (نشسته، کار دفتری)</option>
+                                        <option value="medium" selected>متوسط (پیاده‌روی سبک)</option>
+                                        <option value="high">زیاد (ورزش منظم، کار فیزیکی)</option>
+                                    </select>
+                                </div>
+
+                                <!-- آلرژی‌ها -->
+                                <div>
+                                    <label class="block text-sm font-medium text-primary-light dark:text-primary-dark mb-2">
+                                        <i class="fas fa-allergies ml-2"></i>
+                                        آلرژی‌های غذایی (اختیاری)
+                                    </label>
+                                    <div class="flex flex-wrap gap-2 mb-2">
+                                        <span class="allergy-tag" data-allergy="لبنیات">لبنیات</span>
+                                        <span class="allergy-tag" data-allergy="گلوتن">گلوتن</span>
+                                        <span class="allergy-tag" data-allergy="آجیل">آجیل</span>
+                                        <span class="allergy-tag" data-allergy="تخم‌مرغ">تخم‌مرغ</span>
+                                        <span class="allergy-tag" data-allergy="ماهی">ماهی</span>
+                                        <span class="allergy-tag" data-allergy="سویا">سویا</span>
+                                    </div>
+                                    <input type="text" id="allergies" 
+                                           class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                                           placeholder="آلرژی‌های دیگر (با کاما جدا کنید)">
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button type="submit" id="submitBtn"
+                                        class="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary-dark hover:to-secondary-dark text-white font-semibold py-4 px-8 rounded-xl transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl flex items-center justify-center gap-3">
+                                    <span id="submitText">محاسبه برنامه غذایی</span>
+                                    <div id="submitSpinner" class="loading-spinner w-6 h-6 hidden"></div>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Review -->
+                    <div id="step2" class="step hidden">
+                        <div class="glass-card rounded-3xl p-6 md:p-8">
+                            <div class="mb-8">
+                                <h2 class="text-2xl font-bold text-primary-light dark:text-primary-dark mb-2">
+                                    <i class="fas fa-clipboard-check ml-2"></i>
+                                    بررسی اطلاعات
+                                </h2>
+                                <p class="text-gray-600 dark:text-gray-300">
+                                    لطفا اطلاعات خود را بررسی کرده و تأیید کنید
+                                </p>
+                            </div>
+
+                            <div id="reviewContent" class="space-y-6 mb-8">
+                                <!-- اطلاعات در اینجا نمایش داده می‌شود -->
+                            </div>
+                            
+                            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                                <button onclick="goToStep(1)" 
+                                        class="flex-1 px-8 py-3 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2">
+                                    <i class="fas fa-edit"></i>
+                                    ویرایش اطلاعات
+                                </button>
+                                <button onclick="generatePlan()" id="generateBtn"
+                                        class="flex-1 px-8 py-3 bg-gradient-to-r from-primary to-secondary hover:from-primary-dark hover:to-secondary-dark text-white font-semibold rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
+                                    <i class="fas fa-magic"></i>
+                                    تولید برنامه غذایی
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Result -->
+                    <div id="step3" class="step hidden">
+                        <div class="space-y-8">
+                            <!-- Summary Card -->
+                            <div class="glass-card rounded-3xl p-6 md:p-8 animate-fade-in">
+                                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-6">
+                                    <div>
+                                        <h2 class="text-2xl font-bold text-primary-light dark:text-primary-dark mb-2">
+                                            <i class="fas fa-chart-line ml-2"></i>
+                                            خلاصه برنامه غذایی
+                                        </h2>
+                                        <p class="text-gray-600 dark:text-gray-300">
+                                            برنامه غذایی شخصی‌سازی شده برای شما
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center gap-4">
+                                        <div class="text-center">
+                                            <div class="text-3xl font-bold text-primary" id="totalCalories">2500</div>
+                                            <div class="text-sm text-gray-600 dark:text-gray-300">کالری روزانه</div>
+                                        </div>
+                                        <div class="text-center">
+                                            <div class="text-3xl font-bold text-secondary" id="planDays">7</div>
+                                            <div class="text-sm text-gray-600 dark:text-gray-300">روز</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Progress Bars -->
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="flex justify-between mb-1">
+                                            <span class="text-sm font-medium text-primary-light dark:text-primary-dark">پروتئین</span>
+                                            <span class="text-sm font-medium text-primary-light dark:text-primary-dark">30%</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="--progress: 30%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-1">
+                                            <span class="text-sm font-medium text-primary-light dark:text-primary-dark">کربوهیدرات</span>
+                                            <span class="text-sm font-medium text-primary-light dark:text-primary-dark">50%</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="--progress: 50%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-1">
+                                            <span class="text-sm font-medium text-primary-light dark:text-primary-dark">چربی</span>
+                                            <span class="text-sm font-medium text-primary-light dark:text-primary-dark">20%</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="--progress: 20%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Daily Meals -->
+                            <div id="mealsContainer" class="space-y-6">
+                                <!-- روزها در اینجا ساخته می‌شوند -->
+                            </div>
+
+                            <!-- Tips -->
+                            <div class="glass-card rounded-3xl p-6 md:p-8 animate-fade-in">
+                                <h3 class="text-xl font-bold text-primary-light dark:text-primary-dark mb-4">
+                                    <i class="fas fa-lightbulb ml-2"></i>
+                                    نکات مهم
+                                </h3>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <i class="fas fa-tint text-blue-500"></i>
+                                            <span class="font-medium text-primary-light dark:text-primary-dark">آب کافی بنوشید</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 dark:text-gray-300">
+                                            روزانه ۸-۱۰ لیوان آب بنوشید تا سوخت‌وساز بدن تنظیم شود.
+                                        </p>
+                                    </div>
+                                    <div class="p-4 bg-green-50 dark:bg-green-900/20 rounded-xl">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <i class="fas fa-clock text-green-500"></i>
+                                            <span class="font-medium text-primary-light dark:text-primary-dark">وعده‌ها منظم باشد</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 dark:text-gray-300">
+                                            وعده‌های غذایی را در ساعات مشخصی میل کنید.
+                                        </p>
+                                    </div>
+                                    <div class="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <i class="fas fa-balance-scale text-yellow-500"></i>
+                                            <span class="font-medium text-primary-light dark:text-primary-dark">میزان‌سنجی کنید</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 dark:text-gray-300">
+                                            مواد غذایی را با ترازو اندازه‌گیری کنید.
+                                        </p>
+                                    </div>
+                                    <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <i class="fas fa-bed text-purple-500"></i>
+                                            <span class="font-medium text-primary-light dark:text-primary-dark">خواب کافی داشته باشید</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 dark:text-gray-300">
+                                            ۷-۸ ساعت خواب شبانه برای تنظیم هورمون‌ها ضروری است.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="glass-card rounded-3xl p-6 md:p-8 animate-fade-in">
+                                <div class="flex flex-col sm:flex-row gap-4">
+                                    <button onclick="savePlan()" 
+                                            class="flex-1 px-6 py-4 bg-gradient-to-r from-primary to-green-500 hover:from-primary-dark hover:to-green-600 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-3">
+                                        <i class="fas fa-save"></i>
+                                        ذخیره برنامه
+                                    </button>
+                                    <button onclick="sharePlan()" 
+                                            class="flex-1 px-6 py-4 bg-gradient-to-r from-secondary to-blue-500 hover:from-secondary-dark hover:to-blue-600 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-3">
+                                        <i class="fas fa-share-alt"></i>
+                                        اشتراک‌گذاری
+                                    </button>
+                                    <button onclick="printPlan()" 
+                                            class="flex-1 px-6 py-4 bg-gradient-to-r from-accent to-purple-500 hover:from-accent-dark hover:to-purple-600 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-3">
+                                        <i class="fas fa-print"></i>
+                                        چاپ برنامه
+                                    </button>
+                                    <button onclick="startOver()" 
+                                            class="flex-1 px-6 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-3">
+                                        <i class="fas fa-redo"></i>
+                                        شروع مجدد
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Dashboard -->
+            <div id="dashboard-tab" class="tab-content hidden">
+                <div class="space-y-6">
+                    <!-- Stats Overview -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="dashboard-glass rounded-2xl p-6 text-center">
+                            <div class="text-4xl font-bold text-primary mb-2" id="dashboard-total-meals">0</div>
+                            <div class="text-gray-600 dark:text-gray-300">تعداد وعده‌ها</div>
+                        </div>
+                        <div class="dashboard-glass rounded-2xl p-6 text-center">
+                            <div class="text-4xl font-bold text-secondary mb-2" id="dashboard-avg-calories">0</div>
+                            <div class="text-gray-600 dark:text-gray-300">میانگین کالری</div>
+                        </div>
+                        <div class="dashboard-glass rounded-2xl p-6 text-center">
+                            <div class="text-4xl font-bold text-accent mb-2" id="dashboard-total-progress">0%</div>
+                            <div class="text-gray-600 dark:text-gray-300">پیشرفت کلی</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="dashboard-glass rounded-2xl p-6">
+                            <h3 class="text-xl font-bold mb-4 text-primary-light dark:text-primary-dark">📊 آمار هفتگی</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span>کالری مصرفی</span>
+                                    <span class="font-bold">12,450</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>پروتئین مصرفی</span>
+                                    <span class="font-bold">450g</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>وعده‌های تکمیل شده</span>
+                                    <span class="font-bold">18/21</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-glass rounded-2xl p-6">
+                            <h3 class="text-xl font-bold mb-4 text-primary-light dark:text-primary-dark">🎯 اهداف شما</h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span>کاهش وزن</span>
+                                        <span class="text-sm">75%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="--progress: 75%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span>مصرف آب روزانه</span>
+                                        <span class="text-sm">60%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="--progress: 60%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span>وعده‌های منظم</span>
+                                        <span class="text-sm">90%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="--progress: 90%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="dashboard-glass rounded-2xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-primary-light dark:text-primary-dark">📝 فعالیت‌های اخیر</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 p-3 bg-white/5 dark:bg-white/5 rounded-xl">
+                                <div class="w-8 h-8 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div>
+                                    <div class="font-medium">وعده صبحانه تکمیل شد</div>
+                                    <div class="text-sm text-gray-500">امروز، ۸:۳۰ صبح</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 bg-white/5 dark:bg-white/5 rounded-xl">
+                                <div class="w-8 h-8 bg-blue-500/20 text-blue-500 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-plus"></i>
+                                </div>
+                                <div>
+                                    <div class="font-medium">ورزش ۳۰ دقیقه‌ای ثبت شد</div>
+                                    <div class="text-sm text-gray-500">دیروز، ۱۸:۰۰</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 bg-white/5 dark:bg-white/5 rounded-xl">
+                                <div class="w-8 h-8 bg-purple-500/20 text-purple-500 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-utensils"></i>
+                                </div>
+                                <div>
+                                    <div class="font-medium">برنامه جدید تولید شد</div>
+                                    <div class="text-sm text-gray-500">۲ روز پیش</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Recipes -->
+            <div id="recipes-tab" class="tab-content hidden">
+                <div class="space-y-6">
+                    <!-- Search and Filter -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex flex-col md:flex-row gap-4 items-center">
+                            <div class="flex-1">
+                                <input type="text" id="recipeSearch" placeholder="جستجو در دستور پخت..." 
+                                       class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600">
+                            </div>
+                            <div class="flex gap-2">
+                                <select id="recipeCategory" class="px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600">
+                                    <option value="all">همه دسته‌ها</option>
+                                    <option value="breakfast">صبحانه</option>
+                                    <option value="lunch">ناهار</option>
+                                    <option value="dinner">شام</option>
+                                    <option value="snack">میان‌وعده</option>
+                                </select>
+                                <select id="recipeDifficulty" class="px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600">
+                                    <option value="all">همه سطوح</option>
+                                    <option value="easy">آسان</option>
+                                    <option value="medium">متوسط</option>
+                                    <option value="hard">سخت</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-2 mt-4" id="recipeTags">
+                            <!-- Tags will be added here -->
+                        </div>
+                    </div>
+
+                    <!-- Recipes Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="recipesGrid">
+                        <!-- Recipes will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: Grocery List -->
+            <div id="grocery-tab" class="tab-content hidden">
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-primary-light dark:text-primary-dark mb-2">
+                                <i class="fas fa-shopping-cart ml-2"></i>
+                                لیست خرید هفتگی
+                            </h2>
+                            <p class="text-gray-600 dark:text-gray-300">
+                                مواد لازم برای برنامه غذایی خود را مدیریت کنید
+                            </p>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="addGroceryItem()" 
+                                    class="px-6 py-3 bg-gradient-to-r from-primary to-secondary text-white rounded-xl hover:opacity-90 transition-all">
+                                <i class="fas fa-plus ml-2"></i>
+                                افزودن آیتم جدید
+                            </button>
+                            <button onclick="clearGroceryList()" 
+                                    class="px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl hover:opacity-90 transition-all">
+                                <i class="fas fa-trash ml-2"></i>
+                                پاک کردن لیست
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Grocery List -->
+                    <div class="space-y-3" id="groceryListContainer">
+                        <!-- Grocery items will be added here -->
+                    </div>
+
+                    <!-- Add Item Form -->
+                    <div class="mt-6 p-4 bg-white/5 dark:bg-white/5 rounded-xl hidden" id="addGroceryForm">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <input type="text" id="newItemName" placeholder="نام آیتم" 
+                                   class="px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600">
+                            <input type="text" id="newItemQuantity" placeholder="مقدار (مثلاً ۱ کیلو)" 
+                                   class="px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600">
+                            <select id="newItemCategory" class="px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600">
+                                <option value="produce">میوه و سبزیجات</option>
+                                <option value="protein">پروتئین</option>
+                                <option value="dairy">لبنیات</option>
+                                <option value="grains">غلات</option>
+                                <option value="other">سایر</option>
+                            </select>
+                        </div>
+                        <div class="flex gap-3 mt-4">
+                            <button onclick="saveGroceryItem()" 
+                                    class="px-6 py-3 bg-gradient-to-r from-primary to-secondary text-white rounded-xl">
+                                افزودن به لیست
+                            </button>
+                            <button onclick="cancelAddGrocery()" 
+                                    class="px-6 py-3 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl">
+                                لغو
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 5: Progress -->
+            <div id="progress-tab" class="tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Weight Progress -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-primary-light dark:text-primary-dark">📈 نمودار پیشرفت وزن</h3>
+                        <div class="h-64">
+                            <canvas id="weightChart"></canvas>
+                        </div>
+                        <div class="mt-4 text-center text-gray-600 dark:text-gray-300">
+                            تغییرات وزن در ۳۰ روز گذشته
+                        </div>
+                    </div>
+
+                    <!-- Calorie Intake -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-primary-light dark:text-primary-dark">🔥 کالری مصرفی روزانه</h3>
+                        <div class="h-64">
+                            <canvas id="calorieChart"></canvas>
+                        </div>
+                        <div class="mt-4 text-center text-gray-600 dark:text-gray-300">
+                            کالری مصرفی در ۷ روز گذشته
+                        </div>
+                    </div>
+
+                    <!-- Nutrition Summary -->
+                    <div class="glass-card rounded-2xl p-6 lg:col-span-2">
+                        <h3 class="text-xl font-bold mb-4 text-primary-light dark:text-primary-dark">🍎 خلاصه تغذیه هفتگی</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-xl">
+                                <div class="text-3xl font-bold text-green-600 mb-2">1,250g</div>
+                                <div class="text-gray-600 dark:text-gray-300">پروتئین مصرفی</div>
+                            </div>
+                            <div class="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+                                <div class="text-3xl font-bold text-blue-600 mb-2">3,450g</div>
+                                <div class="text-gray-600 dark:text-gray-300">کربوهیدرات مصرفی</div>
+                            </div>
+                            <div class="text-center p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl">
+                                <div class="text-3xl font-bold text-yellow-600 mb-2">980g</div>
+                                <div class="text-gray-600 dark:text-gray-300">چربی مصرفی</div>
+                            </div>
+                            <div class="text-center p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl">
+                                <div class="text-3xl font-bold text-purple-600 mb-2">35L</div>
+                                <div class="text-gray-600 dark:text-gray-300">آب مصرفی</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-12 mb-4 text-white/80 text-sm no-print">
+            <p>طراحی شده با ❤️ | iTzYasin © 2025</p>
+            <p class="text-white/60 text-xs mt-2">
+                برای استفاده آموزشی | مشاوره تغذیه با متخصصان سلامت
+            </p>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Global Variables
+        let userData = {};
+        let dailyCalories = 0;
+        let currentStep = 1;
+        let allergies = [];
+        let darkMode = localStorage.getItem('darkMode') === 'true';
+        let activeTab = 'planner';
+        let groceryList = JSON.parse(localStorage.getItem('groceryList')) || [];
+        let favoriteRecipes = JSON.parse(localStorage.getItem('favoriteRecipes')) || [];
+
+        // Recipe Database
+        const recipes = [
+            {
+                id: 1,
+                title: "خوراک مرغ تند",
+                category: "lunch",
+                difficulty: "easy",
+                time: 25,
+                calories: 430,
+                protein: 36,
+                tags: ["سریع", "پروتئین", "اقتصادی"],
+                ingredients: ["مرغ ۳۰۰ گرم", "پیاز ۱ عدد", "فلفل دلمه ۱ عدد", "ادویه کاری", "سیر ۲ حبه", "روغن کنجد"],
+                steps: "مرغ را با پیاز تفت دهید، ادویه و سیر را اضافه کنید و با فلفل دلمه سرو کنید."
+            },
+            {
+                id: 2,
+                title: "پاستا پستو سبز",
+                category: "dinner",
+                difficulty: "easy",
+                time: 20,
+                calories: 520,
+                protein: 18,
+                tags: ["گیاهی", "سریع", "مجلسی"],
+                ingredients: ["پاستا ۲ پیمانه", "ریحان تازه", "سیر ۱ حبه", "روغن زیتون", "گردو ۳۰ گرم", "پنیر پارمزان"],
+                steps: "پاستا را بپزید، پستو را با ریحان و گردو میکس کنید و در نهایت با پاستا مخلوط کنید."
+            },
+            {
+                id: 3,
+                title: "سالاد مدیترانه‌ای",
+                category: "lunch",
+                difficulty: "easy",
+                time: 15,
+                calories: 260,
+                protein: 10,
+                tags: ["سالم", "کم‌کالری", "گیاهی"],
+                ingredients: ["خیار", "گوجه گیلاسی", "زیتون سیاه", "پنیر فتا", "نان تست ترد", "روغن زیتون و لیمو"],
+                steps: "مواد را خرد کنید، با روغن زیتون و آب لیمو و نان تست مخلوط کنید."
+            },
+            {
+                id: 4,
+                title: "اوتمیل دارچینی",
+                category: "breakfast",
+                difficulty: "easy",
+                time: 10,
+                calories: 280,
+                protein: 12,
+                tags: ["کم‌کالری", "سالم", "سریع"],
+                ingredients: ["جو دوسر", "شیر یا شیر بادام", "دارچین", "عسل", "موز", "گردو"],
+                steps: "جو را با شیر بجوشانید، دارچین و عسل بزنید و با موز و گردو سرو کنید."
+            }
+        ];
+
+        // Meal Database
+        const mealDatabase = {
+            normal: {
+                breakfast: [
+                    { name: "املت ۲ تخم‌مرغ با سبزیجات", calories: 350, protein: 25, carbs: 10, fat: 25 },
+                    { name: "نان تست با پنیر و گردو", calories: 300, protein: 15, carbs: 30, fat: 15 },
+                    { name: "جو دوسر با شیر و موز", calories: 400, protein: 12, carbs: 70, fat: 8 }
+                ],
+                lunch: [
+                    { name: "مرغ گریل با برنج و سبزیجات", calories: 550, protein: 40, carbs: 60, fat: 15 },
+                    { name: "کباب کوبیده با برنج و ماست", calories: 600, protein: 35, carbs: 70, fat: 20 },
+                    { name: "ماهی قزل آلا با سیب‌زمینی", calories: 500, protein: 38, carbs: 45, fat: 22 }
+                ],
+                dinner: [
+                    { name: "سوپ جو با مرغ و سبزیجات", calories: 350, protein: 25, carbs: 40, fat: 10 },
+                    { name: "سالاد تن ماهی با نان تست", calories: 320, protein: 30, carbs: 25, fat: 12 },
+                    { name: "خوراک قارچ و سبزیجات", calories: 280, protein: 15, carbs: 35, fat: 8 }
+                ],
+                snack: [
+                    { name: "سیب با کره بادام زمینی", calories: 200, protein: 6, carbs: 20, fat: 12 },
+                    { name: "ماست یونانی با عسل", calories: 180, protein: 15, carbs: 20, fat: 5 },
+                    { name: "مخلوط آجیل", calories: 160, protein: 5, carbs: 8, fat: 14 }
+                ]
+            },
+            vegetarian: {
+                breakfast: [
+                    { name: "املت سبزیجات با قارچ", calories: 280, protein: 18, carbs: 20, fat: 15 },
+                    { name: "سموتی میوه با شیر سویا", calories: 250, protein: 10, carbs: 45, fat: 5 }
+                ],
+                lunch: [
+                    { name: "خوراک عدس با برنج قهوه‌ای", calories: 480, protein: 22, carbs: 80, fat: 8 },
+                    { name: "کوفته سبزیجات با برنج", calories: 450, protein: 18, carbs: 70, fat: 12 }
+                ],
+                dinner: [
+                    { name: "سوپ سبزیجات با نان", calories: 300, protein: 12, carbs: 50, fat: 6 },
+                    { name: "سالاد کینوا با سبزیجات", calories: 350, protein: 14, carbs: 55, fat: 10 }
+                ],
+                snack: [
+                    { name: "میوه خشک و آجیل", calories: 180, protein: 4, carbs: 25, fat: 8 },
+                    { name: "ماست گیاهی", calories: 150, protein: 8, carbs: 20, fat: 5 }
+                ]
+            },
+            vegan: {
+                breakfast: [
+                    { name: "سموتی سبز با اسفناج", calories: 220, protein: 8, carbs: 40, fat: 4 },
+                    { name: "جو دوسر با شیر بادام", calories: 280, protein: 10, carbs: 50, fat: 6 }
+                ],
+                lunch: [
+                    { name: "برنج با خوراک نخود", calories: 400, protein: 18, carbs: 70, fat: 8 },
+                    { name: "سالاد لوبیا با نان", calories: 350, protein: 16, carbs: 55, fat: 10 }
+                ],
+                dinner: [
+                    { name: "سوپ عدس قرمز", calories: 280, protein: 14, carbs: 45, fat: 5 },
+                    { name: "برنج قهوه‌ای با لوبیا", calories: 350, protein: 15, carbs: 65, fat: 6 }
+                ],
+                snack: [
+                    { name: "میوه تازه", calories: 100, protein: 1, carbs: 25, fat: 0 },
+                    { name: "آجیل خام", calories: 170, protein: 5, carbs: 8, fat: 15 }
+                ]
+            }
+        };
+
+        // Initialize on DOM Load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set dark mode
+            if (darkMode) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('darkModeToggle').innerHTML = '<i class="fas fa-sun"></i>';
+            }
+
+            // Form submit event
+            document.getElementById('nutritionForm').addEventListener('submit', handleFormSubmit);
+            
+            // Allergy tags
+            document.querySelectorAll('.allergy-tag').forEach(tag => {
+                tag.addEventListener('click', function() {
+                    toggleAllergy(this.dataset.allergy);
+                });
+            });
+
+            // Initialize tabs
+            showTab('planner');
+            
+            // Load saved data
+            loadSavedData();
+            
+            // Initialize recipes
+            initializeRecipes();
+            
+            // Initialize grocery list
+            renderGroceryList();
+            
+            // Initialize charts
+            setTimeout(initializeCharts, 500);
+        });
+
+        // Handle form submission
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            // Validation
+            const weight = parseFloat(document.getElementById('weight').value);
+            const age = parseInt(document.getElementById('age').value);
+            const goal = document.getElementById('goal').value;
+            const diet = document.getElementById('diet').value;
+            const activity = document.getElementById('activity').value;
+            
+            if (!weight || weight < 30 || weight > 200) {
+                showToast('لطفا وزن معتبر وارد کنید (۳۰ تا ۲۰۰ کیلوگرم)', 'error');
+                return;
+            }
+            
+            if (!age || age < 12 || age > 100) {
+                showToast('لطفا سن معتبر وارد کنید (۱۲ تا ۱۰۰ سال)', 'error');
+                return;
+            }
+            
+            if (!goal || !diet || !activity) {
+                showToast('لطفا همه فیلدهای ضروری را پر کنید', 'error');
+                return;
+            }
+            
+            // Save user data
+            userData = {
+                weight: weight,
+                age: age,
+                height: parseInt(document.getElementById('height').value) || 170,
+                gender: document.querySelector('input[name="gender"]:checked').value,
+                days: parseInt(document.getElementById('days').value),
+                goal: goal,
+                diet: diet,
+                activity: activity,
+                allergies: allergies
+            };
+            
+            // Show step 2
+            goToStep(2);
+        }
+
+        // Calculate BMR
+        function calculateBMR() {
+            let bmr;
+            if (userData.gender === 'male') {
+                bmr = 88.362 + (13.397 * userData.weight) + (4.799 * userData.height) - (5.677 * userData.age);
+            } else {
+                bmr = 447.593 + (9.247 * userData.weight) + (3.098 * userData.height) - (4.330 * userData.age);
+            }
+            
+            const activityMultipliers = {
+                low: 1.2,
+                medium: 1.55,
+                high: 1.9
+            };
+            
+            return Math.round(bmr * activityMultipliers[userData.activity]);
+        }
+
+        // Calculate target calories
+        function calculateTargetCalories(bmr) {
+            if (userData.goal === 'lose') {
+                return bmr - 500;
+            } else if (userData.goal === 'gain') {
+                return bmr + 500;
+            } else {
+                return bmr;
+            }
+        }
+
+        // Show review step
+        function showReview() {
+            const bmr = calculateBMR();
+            dailyCalories = calculateTargetCalories(bmr);
+            
+            const reviewContent = document.getElementById('reviewContent');
+            
+            reviewContent.innerHTML = `
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl">
+                        <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">${userData.weight} کیلوگرم</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-300">وزن</div>
+                    </div>
+                    <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-xl">
+                        <div class="text-2xl font-bold text-green-600 dark:text-green-400">${userData.age} سال</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-300">سن</div>
+                    </div>
+                    <div class="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-xl">
+                        <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">${userData.gender === 'male' ? 'مرد' : 'زن'}</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-300">جنسیت</div>
+                    </div>
+                    <div class="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-xl">
+                        <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">${userData.days} روز</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-300">مدت برنامه</div>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 p-6 rounded-2xl mb-6">
+                    <div class="text-center mb-4">
+                        <div class="text-4xl font-bold text-gray-800 dark:text-white">${dailyCalories.toLocaleString()}</div>
+                        <div class="text-lg text-gray-600 dark:text-gray-300">کالری روزانه پیشنهادی</div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">پروتئین</span>
+                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">30%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="--progress: 30%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">کربوهیدرات</span>
+                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">50%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="--progress: 50%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">چربی</span>
+                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">20%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="--progress: 20%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            localStorage.setItem('userData', JSON.stringify(userData));
+        }
+
+        // Generate meal plan
+        function generatePlan() {
+            // showLoading(true, 'generateBtn');
+            
+            setTimeout(() => {
+                // Update summary
+                document.getElementById('totalCalories').textContent = dailyCalories.toLocaleString();
+                document.getElementById('planDays').textContent = userData.days;
+                
+                // Create daily meals
+                const mealsContainer = document.getElementById('mealsContainer');
+                mealsContainer.innerHTML = '';
+                
+                const mealTypes = ['breakfast', 'lunch', 'dinner', 'snack'];
+                const mealNames = {
+                    breakfast: 'صبحانه',
+                    lunch: 'ناهار',
+                    dinner: 'شام',
+                    snack: 'میان‌وعده'
+                };
+                
+                for (let day = 1; day <= userData.days; day++) {
+                    const dayCard = document.createElement('div');
+                    dayCard.className = 'glass-card rounded-3xl p-6 animate-fade-in';
+                    dayCard.style.animationDelay = `${(day - 1) * 0.1}s`;
+                    
+                    let dayMealsHTML = '';
+                    let dayTotalCalories = 0;
+                    
+                    mealTypes.forEach(mealType => {
+                        const meals = mealDatabase[userData.diet][mealType];
+                        const randomMeal = meals[Math.floor(Math.random() * meals.length)];
+                        dayTotalCalories += randomMeal.calories;
+                        
+                        // Filter for allergies
+                        let mealName = randomMeal.name;
+                        
+                        dayMealsHTML += `
+                            <div class="meal-card ${mealType} p-4 rounded-xl mb-4">
+                                <div class="flex justify-between items-start mb-3">
+                                    <div class="flex items-center gap-3">
+                                        <i class="fas fa-${mealType === 'breakfast' ? 'sun' : mealType === 'lunch' ? 'utensils' : mealType === 'dinner' ? 'moon' : 'apple-alt'} text-lg"></i>
+                                        <div>
+                                            <h4 class="font-bold text-gray-800 dark:text-white">${mealNames[mealType]}</h4>
+                                            <p class="text-sm text-gray-600 dark:text-gray-300">${mealName}</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-lg font-bold text-gray-800 dark:text-white">
+                                        ${randomMeal.calories}
+                                        <span class="text-sm font-normal">کالری</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="nutrition-badge bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300">
+                                        <i class="fas fa-drumstick-bite"></i>
+                                        ${randomMeal.protein}g پروتئین
+                                    </span>
+                                    <span class="nutrition-badge bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300">
+                                        <i class="fas fa-bread-slice"></i>
+                                        ${randomMeal.carbs}g کربوهیدرات
+                                    </span>
+                                    <span class="nutrition-badge bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300">
+                                        <i class="fas fa-oil-can"></i>
+                                        ${randomMeal.fat}g چربی
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    dayCard.innerHTML = `
+                        <div class="flex justify-between items-center mb-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 bg-gradient-to-r from-primary to-secondary rounded-2xl flex items-center justify-center text-white font-bold text-xl">
+                                    ${day}
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-gray-800 dark:text-white">روز ${day}</h3>
+                                    <p class="text-gray-600 dark:text-gray-300">${dayTotalCalories} کالری کل</p>
+                                </div>
+                            </div>
+                            <button onclick="addToGroceryFromDay(${day})" class="px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-all duration-200">
+                                <i class="fas fa-cart-plus ml-1"></i>
+                                افزودن به لیست خرید
+                            </button>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-4">
+                            ${dayMealsHTML}
+                        </div>
+                    `;
+                    
+                    mealsContainer.appendChild(dayCard);
+                }
+                
+                // Show step 3
+                goToStep(3);
+                showToast('🎉 برنامه غذایی با موفقیت تولید شد!', 'success');
+                showLoading(false, 'generateBtn');
+                
+                // Update dashboard stats
+                updateDashboardStats();
+            }, 1500);
+        }
+
+        // Toggle allergy
+        function toggleAllergy(allergy) {
+            const index = allergies.indexOf(allergy);
+            
+            if (index === -1) {
+                allergies.push(allergy);
+                showToast(`آلرژی "${allergy}" اضافه شد`, 'info');
+            } else {
+                allergies.splice(index, 1);
+                showToast(`آلرژی "${allergy}" حذف شد`, 'info');
+            }
+            
+            updateAllergyTags();
+        }
+
+        // Update allergy tags display
+        function updateAllergyTags() {
+            document.querySelectorAll('.allergy-tag').forEach(tag => {
+                if (allergies.includes(tag.dataset.allergy)) {
+                    tag.classList.add('active');
+                } else {
+                    tag.classList.remove('active');
+                }
+            });
+        }
+
+        // Go to specific step
+        function goToStep(step) {
+            // Hide all steps
+            document.querySelectorAll('.step').forEach(s => s.classList.add('hidden'));
+            
+            // Update step indicators
+            document.querySelectorAll('.step-indicator').forEach((indicator, index) => {
+                indicator.classList.remove('step-active', 'step-completed', 'step-inactive');
+                
+                if (index + 1 === step) {
+                    indicator.classList.add('step-active');
+                } else if (index + 1 < step) {
+                    indicator.classList.add('step-completed');
+                } else {
+                    indicator.classList.add('step-inactive');
+                }
+            });
+            
+            // Show current step
+            const currentStepElement = document.getElementById(`step${step}`);
+            currentStepElement.classList.remove('hidden');
+            currentStepElement.classList.add('animate-fade-in');
+            
+            // If step 2, show review
+            if (step === 2) {
+                setTimeout(() => {
+                    showReview();
+                }, 300);
+            }
+            
+            currentStep = step;
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Start over
+        function startOver() {
+            if (confirm('آیا می‌خواهید برنامه ریزی را از ابتدا شروع کنید؟')) {
+                document.getElementById('nutritionForm').reset();
+                allergies = [];
+                userData = {};
+                goToStep(1);
+                showToast('برنامه ریزی مجدد شد', 'info');
+            }
+        }
+
+        // Save plan
+        function savePlan() {
+            const planData = {
+                userData: userData,
+                dailyCalories: dailyCalories,
+                generatedAt: new Date().toISOString()
+            };
+            
+            localStorage.setItem('nutritionPlan', JSON.stringify(planData));
+            showToast('✅ برنامه با موفقیت ذخیره شد', 'success');
+        }
+
+        // Share plan
+        function sharePlan() {
+            const text = `برنامه غذایی هوشمند من:\nهدف: ${userData.goal === 'lose' ? 'کاهش وزن' : userData.goal === 'gain' ? 'افزایش وزن' : 'حفظ وزن'}\nکالری روزانه: ${dailyCalories}\nتعداد روز: ${userData.days}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'برنامه غذایی من',
+                    text: text,
+                    url: window.location.href
+                }).then(() => {
+                    showToast('برنامه به اشتراک گذاشته شد', 'success');
+                }).catch(err => {
+                    console.log('اشتراک‌گذاری لغو شد:', err);
+                });
+            } else {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('✅ متن برنامه در کلیپ‌بورد کپی شد', 'success');
+                });
+            }
+        }
+
+        // Print plan
+        function printPlan() {
+            window.print();
+        }
+
+        // Show toast message
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️',
+                info: '💡'
+            };
+            
+            toast.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">${icons[type] || '💡'}</span>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Show loading state
+        function showLoading(show, buttonId) {
+            const button = document.getElementById(buttonId);
+            const text = button.querySelector('span');
+            const spinner = button.querySelector('.loading-spinner');
+            
+            if (show) {
+                text.classList.add('hidden');
+                spinner.classList.remove('hidden');
+                button.disabled = true;
+            } else {
+                text.classList.remove('hidden');
+                spinner.classList.add('hidden');
+                button.disabled = false;
+            }
+        }
+
+        // Toggle dark mode
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            document.body.classList.toggle('dark-mode', darkMode);
+            
+            const icon = document.getElementById('darkModeToggle');
+            if (darkMode) {
+                icon.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                icon.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+            
+            localStorage.setItem('darkMode', darkMode);
+            showToast(darkMode ? 'تم تاریک فعال شد' : 'تم روشن فعال شد', 'info');
+        }
+
+        // Show settings
+        function showSettings() {
+            // Implement settings panel
+            showToast('بخش تنظیمات به زودی اضافه خواهد شد', 'info');
+        }
+
+        // Show tab content
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            
+            // Update active tab buttons
+            document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.nav-tab[data-tab="${tabName}"]`).classList.add('active');
+            
+            activeTab = tabName;
+            
+            // Initialize tab-specific features
+            if (tabName === 'dashboard') {
+                updateDashboardStats();
+            } else if (tabName === 'recipes') {
+                renderRecipes();
+            } else if (tabName === 'progress') {
+                renderProgressCharts();
+            }
+        }
+
+        // Update dashboard statistics
+        function updateDashboardStats() {
+            const totalMeals = userData.days ? userData.days * 4 : 0;
+            document.getElementById('dashboard-total-meals').textContent = totalMeals;
+            document.getElementById('dashboard-avg-calories').textContent = dailyCalories || '0';
+            
+            // Calculate progress
+            const savedPlan = localStorage.getItem('nutritionPlan');
+            const progress = savedPlan ? 75 : 0;
+            document.getElementById('dashboard-total-progress').textContent = progress + '%';
+        }
+
+        // Initialize recipes
+        function initializeRecipes() {
+            // Add tags to recipe filter
+            const allTags = [...new Set(recipes.flatMap(r => r.tags))];
+            const tagsContainer = document.getElementById('recipeTags');
+            allTags.forEach(tag => {
+                const tagElement = document.createElement('span');
+                tagElement.className = 'tag-chip cursor-pointer hover:bg-white/20 transition-all';
+                tagElement.textContent = tag;
+                tagElement.onclick = () => filterRecipesByTag(tag);
+                tagsContainer.appendChild(tagElement);
+            });
+        }
+
+        // Render recipes
+        function renderRecipes() {
+            const recipesGrid = document.getElementById('recipesGrid');
+            recipesGrid.innerHTML = '';
+            
+            recipes.forEach(recipe => {
+                const recipeCard = document.createElement('div');
+                recipeCard.className = 'recipe-card dashboard-glass p-6';
+                
+                const isFavorite = favoriteRecipes.includes(recipe.id);
+                
+                recipeCard.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <h4 class="text-lg font-bold text-primary-light dark:text-primary-dark">${recipe.title}</h4>
+                        <button onclick="toggleFavorite(${recipe.id})" class="text-${isFavorite ? 'yellow' : 'gray'}-500">
+                            <i class="fas fa-star${isFavorite ? '' : '-o'}"></i>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        ${recipe.tags.map(tag => `<span class="tag-chip">${tag}</span>`).join('')}
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mb-4">
+                        <div class="text-center p-2 bg-white/5 rounded-lg">
+                            <div class="text-sm text-gray-500">زمان</div>
+                            <div class="font-bold">${recipe.time} دقیقه</div>
+                        </div>
+                        <div class="text-center p-2 bg-white/5 rounded-lg">
+                            <div class="text-sm text-gray-500">کالری</div>
+                            <div class="font-bold">${recipe.calories}</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="addRecipeToGrocery(${recipe.id})" 
+                                class="flex-1 py-2 bg-gradient-to-r from-primary to-secondary text-white rounded-lg">
+                            افزودن مواد
+                        </button>
+                        <button onclick="viewRecipeDetails(${recipe.id})" 
+                                class="flex-1 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg">
+                            مشاهده
+                        </button>
+                    </div>
+                `;
+                
+                recipesGrid.appendChild(recipeCard);
+            });
+        }
+
+        // Filter recipes by tag
+        function filterRecipesByTag(tag) {
+            showToast(`در حال فیلتر دستورها با تگ "${tag}"`, 'info');
+            // Implement recipe filtering logic
+        }
+
+        // Toggle recipe favorite
+        function toggleFavorite(recipeId) {
+            const index = favoriteRecipes.indexOf(recipeId);
+            if (index === -1) {
+                favoriteRecipes.push(recipeId);
+                showToast('به علاقه‌مندی‌ها اضافه شد', 'success');
+            } else {
+                favoriteRecipes.splice(index, 1);
+                showToast('از علاقه‌مندی‌ها حذف شد', 'info');
+            }
+            localStorage.setItem('favoriteRecipes', JSON.stringify(favoriteRecipes));
+            renderRecipes();
+        }
+
+        // Add recipe ingredients to grocery list
+        function addRecipeToGrocery(recipeId) {
+            const recipe = recipes.find(r => r.id === recipeId);
+            if (!recipe) return;
+            
+            recipe.ingredients.forEach(ingredient => {
+                const [name, quantity] = ingredient.split(' ');
+                addGroceryItemToList(name, quantity || 'به میزان لازم');
+            });
+            
+            showToast('مواد اولیه به لیست خرید اضافه شد', 'success');
+        }
+
+        // View recipe details
+        function viewRecipeDetails(recipeId) {
+            const recipe = recipes.find(r => r.id === recipeId);
+            if (!recipe) return;
+            
+            alert(`دستور پخت ${recipe.title}:\n\nمواد لازم:\n${recipe.ingredients.join('\n')}\n\nروش تهیه:\n${recipe.steps}`);
+        }
+
+        // Render grocery list
+        function renderGroceryList() {
+            const container = document.getElementById('groceryListContainer');
+            container.innerHTML = '';
+            
+            if (groceryList.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-shopping-cart text-4xl mb-4"></i>
+                        <p>لیست خرید شما خالی است</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            groceryList.forEach((item, index) => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'grocery-item flex items-center justify-between';
+                
+                itemElement.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" ${item.checked ? 'checked' : ''} 
+                               onchange="toggleGroceryItem(${index})"
+                               class="w-5 h-5 rounded">
+                        <div>
+                            <div class="font-medium ${item.checked ? 'line-through text-gray-500' : ''}">${item.name}</div>
+                            <div class="text-sm text-gray-500">${item.quantity} | ${item.category}</div>
+                        </div>
+                    </div>
+                    <button onclick="removeGroceryItem(${index})" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                
+                container.appendChild(itemElement);
+            });
+        }
+
+        // Add grocery item
+        function addGroceryItemToList(name, quantity, category = 'other') {
+            groceryList.push({
+                name: name,
+                quantity: quantity,
+                category: category,
+                checked: false
+            });
+            
+            localStorage.setItem('groceryList', JSON.stringify(groceryList));
+            renderGroceryList();
+        }
+
+        // Toggle grocery item
+        function toggleGroceryItem(index) {
+            groceryList[index].checked = !groceryList[index].checked;
+            localStorage.setItem('groceryList', JSON.stringify(groceryList));
+            renderGroceryList();
+        }
+
+        // Remove grocery item
+        function removeGroceryItem(index) {
+            groceryList.splice(index, 1);
+            localStorage.setItem('groceryList', JSON.stringify(groceryList));
+            renderGroceryList();
+        }
+
+        // Clear grocery list
+        function clearGroceryList() {
+            if (confirm('آیا مطمئنید که می‌خواهید کل لیست خرید را پاک کنید؟')) {
+                groceryList = [];
+                localStorage.setItem('groceryList', JSON.stringify(groceryList));
+                renderGroceryList();
+                showToast('لیست خرید پاک شد', 'success');
+            }
+        }
+
+        // Show add grocery form
+        function addGroceryItem() {
+            document.getElementById('addGroceryForm').classList.remove('hidden');
+        }
+
+        // Save grocery item
+        function saveGroceryItem() {
+            const name = document.getElementById('newItemName').value;
+            const quantity = document.getElementById('newItemQuantity').value;
+            const category = document.getElementById('newItemCategory').value;
+            
+            if (!name.trim()) {
+                showToast('لطفا نام آیتم را وارد کنید', 'error');
+                return;
+            }
+            
+            addGroceryItemToList(name, quantity, category);
+            
+            // Reset form
+            document.getElementById('newItemName').value = '';
+            document.getElementById('newItemQuantity').value = '';
+            document.getElementById('addGroceryForm').classList.add('hidden');
+            
+            showToast('آیتم به لیست خرید اضافه شد', 'success');
+        }
+
+        // Cancel adding grocery item
+        function cancelAddGrocery() {
+            document.getElementById('addGroceryForm').classList.add('hidden');
+            document.getElementById('newItemName').value = '';
+            document.getElementById('newItemQuantity').value = '';
+        }
+
+        // Add to grocery from day
+        function addToGroceryFromDay(day) {
+            // Add sample items for demonstration
+            addGroceryItemToList('مرغ', '۵۰۰ گرم', 'protein');
+            addGroceryItemToList('برنج', '۱ کیلو', 'grains');
+            addGroceryItemToList('سبزیجات', 'بسته', 'produce');
+            
+            showToast('مواد روز ' + day + ' به لیست خرید اضافه شد', 'success');
+            showTab('grocery');
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Weight chart
+            const weightCtx = document.getElementById('weightChart')?.getContext('2d');
+            if (weightCtx) {
+                new Chart(weightCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['۱ هفته', '۲ هفته', '۳ هفته', '۴ هفته'],
+                        datasets: [{
+                            label: 'وزن (کیلوگرم)',
+                            data: [75, 74, 73, 72],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: darkMode ? '#f1f5f9' : '#1e293b'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                ticks: {
+                                    color: darkMode ? '#cbd5e1' : '#64748b'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: darkMode ? '#cbd5e1' : '#64748b'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Calorie chart
+            const calorieCtx = document.getElementById('calorieChart')?.getContext('2d');
+            if (calorieCtx) {
+                new Chart(calorieCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'],
+                        datasets: [{
+                            label: 'کالری مصرفی',
+                            data: [2200, 2100, 2300, 2000, 2250, 2400, 2150],
+                            backgroundColor: '#3b82f6',
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: darkMode ? '#f1f5f9' : '#1e293b'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                ticks: {
+                                    color: darkMode ? '#cbd5e1' : '#64748b'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: darkMode ? '#cbd5e1' : '#64748b'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Render progress charts
+        function renderProgressCharts() {
+            // Reinitialize charts when progress tab is shown
+            setTimeout(initializeCharts, 100);
+        }
+
+        // Load saved data
+        function loadSavedData() {
+            // Load weight
+            const savedWeight = localStorage.getItem('weight');
+            if (savedWeight) {
+                document.getElementById('weight').value = savedWeight;
+            }
+            
+            // Load user data
+            const savedData = localStorage.getItem('userData');
+            if (savedData) {
+                try {
+                    const data = JSON.parse(savedData);
+                    document.getElementById('weight').value = data.weight || '';
+                    document.getElementById('age').value = data.age || '';
+                    document.getElementById('height').value = data.height || '';
+                    document.getElementById('days').value = data.days || '7';
+                    document.getElementById('goal').value = data.goal || 'maintain';
+                    document.getElementById('diet').value = data.diet || 'normal';
+                    document.getElementById('activity').value = data.activity || 'medium';
+                    
+                    if (data.gender) {
+                        document.querySelector(`input[name="gender"][value="${data.gender}"]`).checked = true;
+                    }
+                    
+                    if (data.allergies) {
+                        allergies = data.allergies;
+                        updateAllergyTags();
+                    }
+                } catch (e) {
+                    console.error('خطا در بارگذاری داده‌های ذخیره شده:', e);
+                }
+            }
+            
+            // Load grocery list
+            const savedGrocery = localStorage.getItem('groceryList');
+            if (savedGrocery) {
+                try {
+                    groceryList = JSON.parse(savedGrocery);
+                } catch (e) {
+                    console.error('خطا در بارگذاری لیست خرید:', e);
+                }
+            }
+        }
+
+        // Typewriter effect
+        function startTypewriter() {
+            const textElement = document.querySelector('.typewriter-text');
+            if (textElement) {
+                const text = "برنامه‌ریزی غذایی شخصی‌سازی شده";
+                let index = 0;
+                
+                function type() {
+                    if (index < text.length) {
+                        textElement.textContent += text.charAt(index);
+                        index++;
+                        setTimeout(type, 100);
+                    }
+                }
+                
+                setTimeout(type, 1000);
+            }
+        }
+
+        // Start typewriter on load
+        setTimeout(startTypewriter, 500);
+
+        // Welcome message
+        console.log('🍎 برنامه غذایی هوشمند - NutriAI');
+        console.log('📅 تاریخ: ' + new Date().toLocaleDateString('fa-IR'));
+    </script>
+</body>
+</html>
